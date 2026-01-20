@@ -138,12 +138,38 @@ const RightDirection = styled('div')<RootStyles>(({ settings: { theme, colors } 
 }))
 
 const IntMode = styled('div')<RootStyles>(({ settings: { theme, colors } }) => ({
-  textAlign: 'right',
-  marginBottom: '20px',
   fontFamily: 'arial',
   fontSize: '13px',
   color: colors[theme].default,
+  cursor: 'pointer',
 }))
+
+const IntModeContainer = styled('div')(() => ({
+  display: 'flex',
+  justifyContent: 'flex-end',
+  alignItems: 'center',
+  gap: '12px',
+  marginBottom: '20px',
+}))
+
+const WordOrderToggle = styled('button')<RootStyles & { isHebrewOrder: boolean }>(
+  ({ settings: { theme, colors }, isHebrewOrder }) => ({
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '4px 8px',
+    borderRadius: '4px',
+    border: `1px solid ${colors[theme].border}`,
+    background: colors[theme].lightGrey,
+    color: colors[theme].default,
+    fontFamily: 'arial',
+    fontSize: '12px',
+    cursor: 'pointer',
+    transition: 'all 0.2s ease',
+    gap: '4px',
+    direction: 'ltr',
+  })
+)
 
 const Span = styled('span')({})
 
@@ -269,6 +295,7 @@ const VersesRenderer = ({
   translations,
 }: Props) => {
   const [isINTComplete, setIsINTComplete] = useState(true)
+  const [useHebrewWordOrder, setUseHebrewWordOrder] = useState(false)
   const [loaded, error] = useFonts({
     'Literata Book': require('~assets/fonts/LiterataBook-Regular.otf'),
   })
@@ -665,11 +692,27 @@ const VersesRenderer = ({
             </VersionsContainer>
           )}
           {(version === 'INT' || version === 'INT_EN') && (
-            <IntMode settings={settings} onClick={() => setIsINTComplete(!isINTComplete)}>
-              {isINTComplete ? 'Mode 1' : 'Mode 2'}
-            </IntMode>
+            <IntModeContainer>
+              {isHebreu && (
+                <WordOrderToggle
+                  settings={settings}
+                  isHebrewOrder={useHebrewWordOrder}
+                  onClick={() => setUseHebrewWordOrder(!useHebrewWordOrder)}
+                  title={
+                    useHebrewWordOrder ? 'Hebrew word order (RTL)' : 'English word order (LTR)'
+                  }
+                >
+                  {useHebrewWordOrder ? '← עב' : 'EN →'}
+                </WordOrderToggle>
+              )}
+              <IntMode settings={settings} onClick={() => setIsINTComplete(!isINTComplete)}>
+                {isINTComplete ? 'Mode 1' : 'Mode 2'}
+              </IntMode>
+            </IntModeContainer>
           )}
-          {isHebreu && <RightDirection settings={settings}>Sens de la lecture ←</RightDirection>}
+          {isHebreu && !useHebrewWordOrder && (
+            <RightDirection settings={settings}>Sens de la lecture ←</RightDirection>
+          )}
           {!!introComment && settings.commentsDisplay && (
             <Comment isIntro id="comment-0" settings={settings} comment={introComment} />
           )}
@@ -778,6 +821,7 @@ const VersesRenderer = ({
                     selectedCode={selectedCode}
                     isFocused={isFocused}
                     isINTComplete={isINTComplete}
+                    useHebrewWordOrder={useHebrewWordOrder}
                     tag={tag}
                     bookmark={bookmark}
                     fadePosition={fadePosition}

@@ -1,8 +1,6 @@
 import i18n from 'i18next'
-import * as RNLocalize from 'react-native-localize'
 import { initReactI18next } from 'react-i18next'
-import AsyncStorage from '@react-native-async-storage/async-storage'
-import 'react-native-url-polyfill/auto'
+
 const enTranslation = require('./locales/en/translation.json')
 const enBooksTranslation = require('./locales/en/translation_book.json')
 const frTranslation = require('./locales/fr/translation.json')
@@ -17,30 +15,46 @@ const resources = {
   },
 }
 
-const fallback = { languageTag: 'fr', isRTL: false }
-const { languageTag } = RNLocalize.findBestAvailableLanguage(['en', 'fr']) || fallback
+// Get browser language or default to French
+const getBrowserLanguage = (): string => {
+  if (typeof navigator !== 'undefined') {
+    const lang = navigator.language?.split('-')[0]
+    if (lang === 'en' || lang === 'fr') {
+      return lang
+    }
+  }
+  return 'fr'
+}
 
+const defaultLanguage = getBrowserLanguage()
+
+// Simple localStorage-based language detector for web
 const languageDetector = {
-  type: 'languageDetector',
+  type: 'languageDetector' as const,
   async: true,
   init: () => {},
-  detect: async (callback: any) => {
+  detect: (callback: (lang: string) => void) => {
     try {
-      AsyncStorage.getItem('lang').then(language => {
-        if (language) {
-          return callback(language)
+      if (typeof localStorage !== 'undefined') {
+        const savedLang = localStorage.getItem('lang')
+        if (savedLang) {
+          callback(savedLang)
+          return
         }
-
-        return callback(languageTag)
-      })
+      }
+      callback(defaultLanguage)
     } catch (error) {
-      callback(languageTag)
+      callback(defaultLanguage)
     }
   },
-  cacheUserLanguage: (language: 'string') => {
+  cacheUserLanguage: (language: string) => {
     try {
-      AsyncStorage.setItem('lang', language)
-    } catch (error) {}
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('lang', language)
+      }
+    } catch (error) {
+      // Ignore storage errors
+    }
   },
 }
 
@@ -50,7 +64,6 @@ export const setI18n = async () =>
     // @ts-ignore
     .use(languageDetector)
     .init({
-      // debug: __DEV__,
       resources,
       fallbackLng: 'fr',
       keySeparator: false,
@@ -65,16 +78,14 @@ import { DEFAULT_LANGUAGE, isActiveLanguage } from '~helpers/languageUtils'
 
 /**
  * Get the current language code
- * Returns the i18n language if set, otherwise falls back to device language tag
  */
 export const getLanguage = (): ActiveLanguage => {
-  const lang = i18n.language || languageTag
+  const lang = i18n.language || defaultLanguage
   return isActiveLanguage(lang) ? lang : DEFAULT_LANGUAGE
 }
 
 /**
  * @deprecated Use getLanguage() instead
- * This function returns a boolean which doesn't scale for multiple languages
  */
 export const getLangIsFr = () => getLanguage() === 'fr'
 

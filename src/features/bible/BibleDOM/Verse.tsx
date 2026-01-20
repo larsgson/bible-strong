@@ -121,6 +121,7 @@ interface Props {
   isParallel?: boolean
   isParallelVerse?: boolean
   isINTComplete?: boolean
+  useHebrewWordOrder?: boolean
   tag: TaggedVerse | undefined
   bookmark?: Bookmark
   fadePosition?: 'top' | 'bottom'
@@ -148,6 +149,7 @@ const Verse = ({
   isParallel,
   isParallelVerse,
   isINTComplete,
+  useHebrewWordOrder,
   tag,
   bookmark,
   fadePosition,
@@ -412,6 +414,7 @@ const Verse = ({
           settings={settings}
           verse={verse}
           selectedCode={selectedCode}
+          useHebrewWordOrder={useHebrewWordOrder}
         />
       )
     }
@@ -422,6 +425,7 @@ const Verse = ({
         settings={settings}
         verse={verse}
         selectedCode={selectedCode}
+        useHebrewWordOrder={useHebrewWordOrder}
       />
     )
   }

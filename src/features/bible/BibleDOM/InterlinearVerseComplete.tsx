@@ -9,9 +9,12 @@ import { Verse } from '~common/types'
 import { RootState } from '~redux/modules/reducer'
 import { useDispatch } from './DispatchProvider'
 
-const Wrapper = styled('div')<RootStyles>(({ settings: { textDisplay } }) => ({
-  display: textDisplay,
-}))
+const Wrapper = styled('div')<RootStyles & { useHebrewWordOrder?: boolean }>(
+  ({ settings: { textDisplay }, useHebrewWordOrder }) => ({
+    display: textDisplay,
+    direction: useHebrewWordOrder ? 'ltr' : 'inherit',
+  })
+)
 
 const Section = styled('div')<RootStyles & { isSelected: boolean }>(
   ({ isSelected, settings: { theme, colors } }) => ({
@@ -143,9 +146,17 @@ interface Props {
   isHebreu: boolean
   secondaryVerse?: Verse | null
   selectedCode: SelectedCode | null
+  useHebrewWordOrder?: boolean
 }
 
-const InterlinearVerse = ({ verse, settings, isHebreu, secondaryVerse, selectedCode }: Props) => {
+const InterlinearVerse = ({
+  verse,
+  settings,
+  isHebreu,
+  secondaryVerse,
+  selectedCode,
+  useHebrewWordOrder,
+}: Props) => {
   const dispatch = useDispatch()
   const [showSecondaryVerse, setShowSecondaryVerse] = useState(false)
 
@@ -157,8 +168,14 @@ const InterlinearVerse = ({ verse, settings, isHebreu, secondaryVerse, selectedC
   }
 
   const sections = verse.Texte.split('@')
+  // When using Hebrew word order for Hebrew text, reverse the sections for RTL display
+  const displaySections = useHebrewWordOrder && isHebreu ? [...sections].reverse() : sections
   return (
-    <Wrapper settings={settings} id={`verset-${verse.Verset}`}>
+    <Wrapper
+      settings={settings}
+      id={`verset-${verse.Verset}`}
+      useHebrewWordOrder={useHebrewWordOrder && isHebreu}
+    >
       {secondaryVerse && showSecondaryVerse && (
         <VerseText settings={settings}>
           <CloseVerseText onClick={() => setShowSecondaryVerse(false)}>✕</CloseVerseText>
@@ -174,7 +191,7 @@ const InterlinearVerse = ({ verse, settings, isHebreu, secondaryVerse, selectedC
         </svg>
         {verse.Verset}{' '}
       </NumberText>
-      {sections.map((section, i) => {
+      {displaySections.map((section, i) => {
         const [code, hebreu, mot, parsingTag, phonetique] = section.split('#')
         const isSelected = selectedCode?.reference?.toString() === code
 

@@ -1,30 +1,28 @@
 {
-  "extends": "expo/tsconfig.base",
   "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "@emotion/react",
     "strict": true,
-    "module": "esnext",
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
     "baseUrl": ".",
     "paths": {
+      "~helpers/*": ["src/helpers/*"],
       "~assets/*": ["src/assets/*"],
       "~common/*": ["src/common/*"],
-      "~devtools/*": ["src/devtools/*"],
-      "~features/*": ["src/features/*"],
-      "~helpers/*": ["src/helpers/*"],
-      "~navigation/*": ["src/navigation/*"],
-      "~redux/*": ["src/redux/*"],
-      "~themes/*": ["src/themes/*"],
-      "~styled/*": ["src/styled/*"],
-      "~state/*": ["src/state/*"],
-      "~themes": ["src/themes"],
-      "~styled": ["src/styled"],
-      "~i18n": ["i18n"]
+      "~themes/*": ["src/themes/*"]
     }
   },
-  "include": ["**/*.ts", "**/*.tsx", "App.tsx.ol"],
-  "exclude": [
-    "node_modules",
-    "src/features/timeline/events.old.ts",
-    "src/features/bible/bibleWebView",
-    "src/features/studies/studiesWebView"
-  ]
+  "include": ["src"]
 }
